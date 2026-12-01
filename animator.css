@@ -1,0 +1,425 @@
+/* Animator's interface palette. */
+
+:root {
+  color-scheme: light;
+  --surface: #fff;
+  --panel: #f3f6f9;
+  --border: #cdd7e2;
+  --ink: #243447;
+  --muted: #4b5f74;
+  --blue: #1769aa;
+  --blue-hover: #11578f;
+  --blue-tint: #e7f1fa;
+  --error-bg: #fff1f0;
+  --error-border: #d58b87;
+  --error-ink: #812d29;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: var(--panel);
+  color: var(--ink);
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+.app[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: #192231;
+  --panel: #212d3d;
+  --border: #475b72;
+  --ink: #eef4fa;
+  --muted: #b0c2d6;
+  --blue: #8bc6ff;
+  --blue-tint: #2a425f;
+  --error-bg: #3a252d;
+  --error-border: #a56973;
+  --error-ink: #ffd4d8;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  border-right: 1px solid var(--border);
+  background: var(--panel);
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* Compact buttons for layout and playback. */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: var(--blue-tint); }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--blue);
+  border-bottom: 1px solid var(--blue-hover);
+}
+.code-title {
+  color: var(--surface);
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+.app[data-theme="dark"] .code-header { background: #192a41; border-bottom-color: var(--border); }
+.app[data-theme="dark"] .code-title { color: var(--ink); }
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: var(--surface);
+}
+.code-editor .cm-editor {
+  width: 100%;
+  height: 100%;
+  background: var(--surface);
+  color: var(--ink);
+}
+.code-editor .cm-editor .cm-gutters {
+  background: var(--panel);
+  color: var(--muted);
+  border-right: 1px solid var(--border);
+}
+.code-editor .cm-editor :is(.cm-activeLine, .cm-activeLineGutter) {
+  background: var(--blue-tint);
+}
+.code-editor .cm-editor.cm-focused {
+  outline: 1px solid var(--blue);
+  outline-offset: -1px;
+}
+.code-editor .cm-editor .cm-cursor { border-left-color: var(--ink); }
+.code-editor .cm-editor .cm-selectionBackground,
+.code-editor .cm-editor.cm-focused > .cm-scroller .cm-selectionBackground {
+  background: #c7e0fa;
+}
+.code-editor .cm-editor.cm-focused .cm-matchingBracket {
+  background: #d7ede2;
+  color: var(--ink);
+}
+/* CodeMirror generates token class names. Darken its existing token colors
+   for contrast on the light editor surface. */
+.code-editor .cm-line > span:not(.cm-matchingBracket) {
+  filter: brightness(0.44) saturate(1.35);
+}
+.app[data-theme="dark"] .code-editor .cm-line > span { filter: none; }
+.app[data-theme="dark"] .code-editor .cm-editor .cm-selectionBackground,
+.app[data-theme="dark"] .code-editor .cm-editor.cm-focused > .cm-scroller .cm-selectionBackground {
+  background: #344e72;
+}
+.app[data-theme="dark"] .code-editor .cm-editor.cm-focused .cm-matchingBracket {
+  background: #365945;
+}
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  flex-shrink: 0;
+  margin: 8px 14px 0;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+  max-height: min(45vh, 420px);
+  overflow: auto;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: var(--muted);
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: var(--blue); }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid var(--border);
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: var(--muted);
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: var(--blue);
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+.reference-desc { color: var(--muted); font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.animation-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 20px;
+  padding: 12px 16px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+.controls-header { display: flex; flex: 1 0 100%; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.controls-header .library-control { flex: 1 1 180px; }
+.theme-toggle { gap: 6px; }
+.theme-toggle, .chess-toggle { min-height: 34px; white-space: nowrap; }
+.chess-toggle[aria-pressed="true"] {
+  background: var(--blue-tint);
+  border-color: var(--blue);
+}
+.slider-control { display: flex; flex: 1 1 140px; flex-direction: column; gap: 7px; }
+.slider-control span { font-size: 12px; font-variant-numeric: tabular-nums; }
+.slider-control input { width: 100%; accent-color: var(--blue); cursor: pointer; }
+.playback-controls { display: flex; gap: 8px; }
+.playback-toggle {
+  min-width: 36px;
+  min-height: 28px;
+  background: #243447;
+  color: #fff;
+  border-color: #243447;
+  font-size: 15px;
+}
+.playback-toggle:hover { background: #3b526d; }
+.app[data-theme="dark"] .playback-toggle { border-color: var(--border); }
+.library-control { display: flex; flex: 1 0 100%; align-items: center; gap: 12px; }
+.library-control span { font-size: 12px; }
+.library-control select {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+.tool-control { display: flex; flex: 1 0 100%; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.tool-control .tool-picker { flex: 1 1 180px; }
+.artwork-import { position: relative; min-height: 32px; }
+.artwork-import input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.artwork-import:focus-within { outline: 2px solid var(--blue); outline-offset: 3px; }
+.artwork-import:has(input:disabled) { opacity: 0.55; }
+.artwork-status { flex-basis: 100%; color: var(--muted); font-size: 12px; }
+.artwork-status:empty { display: none; }
+.icon-btn:focus-visible, .controls :is(select, input):focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+.code-header .icon-btn:focus-visible { outline-color: var(--surface); }
+.app[data-theme="dark"] .code-header .icon-btn:focus-visible { outline-color: var(--blue); }
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  container-type: size;
+}
+.app[data-theme="dark"] .canvas-area { background: #131b27; }
+.app[data-theme="dark"] .canvas:not(.chess-board) { background: #f0f3f7; }
+
+/* Errors overlay the persistent canvas without replacing it. */
+.output {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  max-height: calc(100% - 32px);
+  background: var(--error-bg);
+  border: 1px solid var(--error-border);
+  border-radius: 6px;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--error-ink);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+/* Leave room for the reveal button, which only overlays this pane while the
+   code column is hidden. */
+.app.code-hidden .output { padding-top: 48px; }
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* A centred square that fits the (possibly non-square) animation area. Give your
+   <canvas> this class, so that drawings aren't stretched. */
+.canvas {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+
+.chess-controls {
+  flex: 1 0 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+}
+.chess-turn { font-size: 13px; font-weight: 650; }
+.chess-toolbar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.chess-rules > summary {
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--ink);
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.chess-rules > summary:hover, .chess-rules[open] > summary { background: var(--blue-tint); }
+.chess-rules > summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.chess-rules-panel {
+  position: absolute;
+  z-index: 12;
+  inset: calc(100% + 8px) 0 auto auto;
+  width: min(32rem, 100%);
+  max-height: min(54vh, 28rem);
+  padding: 14px 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 9px 24px #0f172a33;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.chess-rules-panel:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+.chess-rule-section { margin: 12px 0; padding-top: 10px; border-top: 1px solid var(--border); }
+.chess-rule-section h3 { margin-bottom: 7px; font-size: 13px; }
+.chess-rule-row { display: grid; grid-template-columns: 6.5em 1fr; gap: 8px; margin-bottom: 6px; }
+.chess-rule-row dt { font-weight: 600; }
+.chess-rule-row dd { color: var(--muted); }
+.chess-rules-panel a { color: var(--blue); }
+.chess-fen-form, .chess-fen-label { display: flex; align-items: center; gap: 8px; }
+.chess-fen-form { flex-wrap: wrap; }
+.chess-fen-form .icon-btn { min-height: 32px; }
+.chess-fen-label { flex: 1 1 200px; min-width: 0; font-size: 12px; }
+.chess-fen-label input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--ink);
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+}
+.chess-fen-label input[aria-invalid="true"] { border-color: var(--error-border); }
+.chess-error { color: var(--error-ink); font-size: 12px; }
+.chess-board {
+  background: conic-gradient(#aabed0 25%, #e3ebf2 0 50%, #aabed0 0 75%, #e3ebf2 0) top left / 25% 25%;
+}
+.chess-grid {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+  display: grid;
+  grid-template: repeat(8, minmax(0, 1fr)) / repeat(8, minmax(0, 1fr));
+  pointer-events: none;
+}
+.chess-square { position: relative; pointer-events: auto; background: transparent; border: 0; cursor: pointer; }
+.chess-square:hover, .chess-square.is-selected { background: #16768a1a; }
+.chess-square:focus-visible { outline: 2px solid #135d82; outline-offset: -4px; }
+.chess-square.is-target::after {
+  content: "";
+  position: absolute;
+  inset: 45%;
+  border-radius: 50%;
+  background: #126981bf;
+}
+.chess-square.is-capture { box-shadow: inset 0 0 0 3px #ad2a38bf; }
+.chess-square.is-checked {
+  background: #ef476e45;
+  box-shadow: inset 0 0 0 4px #a11d31;
+}
+
